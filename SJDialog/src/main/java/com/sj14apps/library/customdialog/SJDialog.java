@@ -1,7 +1,6 @@
 package com.sj14apps.library.customdialog;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
@@ -15,11 +14,15 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.BackEventCompat;
+import androidx.activity.ComponentDialog;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import androidx.annotation.IntDef;
 import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.StringDef;
 import androidx.annotation.StyleRes;
 import androidx.core.graphics.Insets;
@@ -109,7 +112,7 @@ public abstract class SJDialog {
 
     private View.OnTouchListener dialogOnTouchListener = null;
 
-    public Dialog dialog;
+    public ComponentDialog dialog;
     protected Button button1, button2;
     private LinearLayout background;
     private int maxDialogWidth = 600;
@@ -164,8 +167,8 @@ public abstract class SJDialog {
         this.context = context;
         defaultOldThemeTextColor = context.getResources().getColor(R.color.SJDialog_OldThemeTextColor, context.getTheme());
         dialog = useAppTheme ?
-                new Dialog(new ContextThemeWrapper(context, context.getTheme())) :
-                new Dialog(new ContextThemeWrapper(context, theme));
+                new ComponentDialog(new ContextThemeWrapper(context, context.getTheme())) :
+                new ComponentDialog(new ContextThemeWrapper(context, theme));
         setContentView(layoutResID);
         setDialogSize();
         dialog.getWindow().getAttributes().gravity = Gravity.BOTTOM;
@@ -178,6 +181,60 @@ public abstract class SJDialog {
             newTheme = !useAppTheme ? theme : -1;
             regenerateButtons();
         }
+
+        dialog.getOnBackPressedDispatcher().addCallback(dialog, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                dialog.dismiss();
+            }
+
+            @Override
+            public void handleOnBackStarted(@NonNull BackEventCompat backEvent) {
+                super.handleOnBackStarted(backEvent);
+                if (background == null) return;
+                switch (dialog.getWindow().getAttributes().gravity){
+                    case Gravity.START:
+                    case Gravity.LEFT:
+                        background.setPivotX(0);
+                        background.setPivotY(background.getHeight() / 2f);
+                        break;
+                    case Gravity.END:
+                    case Gravity.RIGHT:
+                        background.setPivotX(background.getWidth());
+                        background.setPivotY(background.getHeight() / 2f);
+                        break;
+                    case Gravity.TOP:
+                        background.setPivotX(0);
+                        background.setPivotY(background.getHeight() / 2f);
+                        break;
+                    default:
+                        background.setPivotX(background.getWidth() / 2f);
+                        background.setPivotY(background.getHeight());
+                }
+            }
+
+            @Override
+            public void handleOnBackProgressed(@NonNull BackEventCompat backEvent) {
+                if (background == null) return;
+                float progress = backEvent.getProgress();
+                float scale = 1f - (0.1f * progress);
+
+
+                background.setScaleX(scale);
+                background.setScaleY(scale);
+            }
+
+            @Override
+            public void handleOnBackCancelled() {
+                if (background != null) {
+                    background.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(150)
+                            .start();
+                }
+            }
+        });
         return this;
     }
 
