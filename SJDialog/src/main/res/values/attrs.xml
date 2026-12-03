@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SJDialog">
+        <attr name="sjDialogMaxWidth" format="dimension"/>
+        <attr name="sjDialogTitleAlignment">
+            <enum name="left" value="0" />
+            <enum name="right" value="1" />
+            <enum name="center" value="2" />
+        </attr>
+        <attr name="sjDialogMessageAlignment">
+            <enum name="left" value="0" />
+            <enum name="right" value="1" />
+            <enum name="center" value="2" />
+        </attr>
+        <attr name="sjDialogSwipeToDismiss" format="boolean"/>
+        <attr name="sjDialogApplyInsets" format="boolean"/>
+        <attr name="sjDialogBlurBehind" format="boolean"/>
+    </declare-styleable>
+
+    <attr name="sjDialogStyle" format="reference"/>
+</resources>

@@ -25,4 +25,14 @@
         <item name="android:windowExitAnimation">@anim/slide_out</item>
     </style>
 
+
+
+    <style name="Style.SJDialog" parent="">
+        <item name="sjDialogMaxWidth">600dp</item>
+        <item name="sjDialogSwipeToDismiss">true</item>
+        <item name="sjDialogApplyInsets">true</item>
+        <item name="sjDialogBlurBehind">false</item>
+    </style>
+
+
 </resources>

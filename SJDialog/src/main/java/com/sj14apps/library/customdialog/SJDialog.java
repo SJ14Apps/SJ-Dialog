@@ -3,6 +3,7 @@ package com.sj14apps.library.customdialog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
@@ -154,6 +155,49 @@ public abstract class SJDialog {
     protected boolean onlyOneButton = false;
     protected boolean twoButtons = false;
     private boolean leftBtnOnClick = false;
+    private boolean isBlurBehind = false;
+
+    private void loadDefaultAttributes() {
+    TypedArray a = dialog.getContext().obtainStyledAttributes(
+            null,
+            R.styleable.SJDialog,
+            R.attr.sjDialogStyle,
+            R.style.Style_SJDialog
+    );
+
+    try {
+        if (a.hasValue(R.styleable.SJDialog_sjDialogMaxWidth)) {
+            int maxWidthPx = a.getDimensionPixelSize(R.styleable.SJDialog_sjDialogMaxWidth, 0);
+            float density = dialog.getContext().getResources().getDisplayMetrics().density;
+            maxDialogWidth = Math.round(maxWidthPx / density);
+        }
+
+        isSwipeToDismiss = a.getBoolean(
+                R.styleable.SJDialog_sjDialogSwipeToDismiss,
+                isSwipeToDismiss
+        );
+
+        if (!a.getBoolean(R.styleable.SJDialog_sjDialogApplyInsets, setInsets)) {
+            applyInsets(false);
+        }
+
+        isBlurBehind = a.getBoolean(
+                R.styleable.SJDialog_sjDialogBlurBehind,
+                false
+        );
+        if (a.hasValue(R.styleable.SJDialog_sjDialogTitleAlignment))
+            setTitleAlignment(a.getInt(R.styleable.SJDialog_sjDialogTitleAlignment,TEXT_ALIGNMENT_CENTER));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogMessageAlignment))
+            setMessageAlignment(a.getInt(R.styleable.SJDialog_sjDialogMessageAlignment,TEXT_ALIGNMENT_LEFT));
+
+        if (isBlurBehind) {
+            blurBehind(true);
+        }
+
+    } finally {
+        a.recycle();
+    }
+}
 
     protected SJDialog Builder(Context context, @LayoutRes int layoutResID) {
         Builder(context, layoutResID, defaultTheme, false);
@@ -172,10 +216,12 @@ public abstract class SJDialog {
                 new ComponentDialog(new ContextThemeWrapper(context, context.getTheme())) :
                 new ComponentDialog(new ContextThemeWrapper(context, theme));
         setContentView(layoutResID);
+        loadDefaultAttributes();
         setDialogSize();
         dialog.getWindow().getAttributes().gravity = Gravity.BOTTOM;
         dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         dialog.getWindow().getAttributes().windowAnimations = R.style.SJDialogAnimation;
+
         background = dialog.findViewById(R.id.dialogBackground);
         setButtons();
         if (theme != defaultTheme || useAppTheme) {
@@ -183,6 +229,8 @@ public abstract class SJDialog {
             newTheme = !useAppTheme ? theme : -1;
             regenerateButtons();
         }
+
+
 
         dialog.getOnBackPressedDispatcher().addCallback(dialog, new OnBackPressedCallback(true) {
             @Override
@@ -194,25 +242,9 @@ public abstract class SJDialog {
             public void handleOnBackStarted(@NonNull BackEventCompat backEvent) {
                 super.handleOnBackStarted(backEvent);
                 if (background == null) return;
-                switch (dialog.getWindow().getAttributes().gravity){
-                    case Gravity.START:
-                    case Gravity.LEFT:
-                        background.setPivotX(0);
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    case Gravity.END:
-                    case Gravity.RIGHT:
-                        background.setPivotX(background.getWidth());
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    case Gravity.TOP:
-                        background.setPivotX(0);
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    default:
-                        background.setPivotX(background.getWidth() / 2f);
-                        background.setPivotY(background.getHeight());
-                }
+
+                background.setPivotX(background.getWidth() / 2f);
+                background.setPivotY(background.getHeight());
             }
 
             @Override
@@ -220,7 +252,6 @@ public abstract class SJDialog {
                 if (background == null) return;
                 float progress = backEvent.getProgress();
                 float scale = 1f - (0.1f * progress);
-
 
                 background.setScaleX(scale);
                 background.setScaleY(scale);
