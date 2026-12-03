@@ -126,6 +126,7 @@ import java.util.ArrayList;
  * @see #setButtonsColor(int)
  * @see #setButtonsTextColor(int)
  * @see #setButtonsBackgroundResource(int)
+ * @see #blurBehind()
  * @see #setDialogBackgroundColor(int)
  * @see #setDialogBackgroundResource(int)
  * @see #setSelectableList()
@@ -430,6 +431,14 @@ public class ListDialog extends SJDialog {
     @Override
     public ListDialog setDialogBackgroundColor(int color) {
         super.setDialogBackgroundColor(color);
+        return this;
+    }
+
+    /**{@inheritDoc}
+     * @since 1.8*/
+    @Override
+    public ListDialog blurBehind(boolean val) {
+        super.blurBehind(val);
         return this;
     }
 

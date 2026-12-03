@@ -39,6 +39,7 @@ import com.sj14apps.library.R;
  * @see #setButtonsColor(int)
  * @see #setButtonsTextColor(int)
  * @see #setButtonsBackgroundResource(int)
+ * @see #blurBehind()
  * @see #setDialogBackgroundColor(int)
  * @see #setDialogBackgroundResource(int)
  * @see #setMaxDialogWidth(int)
@@ -372,6 +373,14 @@ public class BasicDialog extends SJDialog{
     @Override
     public BasicDialog setDialogBackgroundColor(int color) {
         super.setDialogBackgroundColor(color);
+        return this;
+    }
+
+    /**{@inheritDoc}
+     * @since 1.8*/
+    @Override
+    public BasicDialog blurBehind(boolean val) {
+        super.blurBehind(val);
         return this;
     }
 

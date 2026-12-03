@@ -77,6 +77,7 @@ import com.sj14apps.library.R;
  * @see #setMessageTextColor(int)
  * @see #setButtonsColor(int)
  * @see #setButtonsTextColor(int)
+ * @see #blurBehind()
  * @see #setButtonsBackgroundResource(int)
  * @see #setDialogBackgroundColor(int)
  * @see #setDialogBackgroundResource(int)
@@ -343,6 +344,14 @@ public class CustomViewDialog extends SJDialog{
     @Override
     public CustomViewDialog setDialogBackgroundColor(int color) {
         super.setDialogBackgroundColor(color);
+        return this;
+    }
+
+    /**{@inheritDoc}
+     * @since 1.8*/
+    @Override
+    public CustomViewDialog blurBehind(boolean val) {
+        super.blurBehind(val);
         return this;
     }
 

@@ -5,11 +5,13 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -532,6 +534,26 @@ public abstract class SJDialog {
      */
     protected SJDialog setDialogBackgroundColor(@ColorInt int color){
         background.getBackground().mutate().setTint(color);
+        return this;
+    }
+
+    /**
+     * Set Blur Behind the dialog
+     * @param val true/false value if you want to apply blur
+     * @return current class
+     * @since 1.8
+     */
+
+    protected SJDialog blurBehind(boolean val){
+        if (val) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+                dialog.getWindow().getAttributes().setBlurBehindRadius(20);
+            }
+            return this;
+        }
+        dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+
         return this;
     }
 
