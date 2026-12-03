@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.sj14apps'
-version = '1.7.2'
+version = '1.7.3'
 
 android {
     namespace 'com.sj14apps.library'
@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         minSdk 23
-        versionCode 702
+        versionCode 703
 
         buildConfigField 'int', 'VERSION_CODE', "${versionCode}"
         buildConfigField 'String', 'VERSION_NAME', "\"${version}\""
