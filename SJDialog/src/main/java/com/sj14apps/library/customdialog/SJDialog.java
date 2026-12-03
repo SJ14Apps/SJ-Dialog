@@ -298,7 +298,6 @@ public abstract class SJDialog {
      * */
     protected SJDialog setTitleAlignment(@TextAlignment int textAlignment){
         TextView title = getTitleTextView();
-        title.setGravity(Gravity.RIGHT);
         title.setTextAlignment(toViewTextAlignment(textAlignment));
 
         return this;

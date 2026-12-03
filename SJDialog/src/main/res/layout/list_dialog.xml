@@ -20,25 +20,23 @@
 
         <TextView
             android:id="@+id/titleText"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="20dp"
             android:layout_marginTop="20dp"
             android:text="Title"
-            android:textAlignment="center"
+            android:gravity="center"
             android:textColor="?colorOnSecondaryContainer"
             android:textSize="25dp" />
 
         <TextView
             android:id="@+id/messageTxt"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="10dp"
             android:text="Message"
-            android:textAlignment="viewStart"
+            android:gravity="center"
             android:textColor="?colorOnSecondaryContainer"
             android:textSize="20dp"
             android:visibility="gone" />
