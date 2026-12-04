@@ -3,7 +3,9 @@ plugins {
     id 'com.vanniktech.maven.publish' version '0.37.0'
 }
 
-group = 'com.sj14apps'
+def isJitPack = System.getenv("JITPACK") == "true"
+
+group = isJitPack ? 'com.github.sj14apps' : 'com.sj14apps'
 version = '1.7.0.2'
 
 android {
@@ -51,9 +53,13 @@ dependencies {
 
 mavenPublishing {
     publishToMavenCentral()
-    signAllPublications()
 
-    coordinates('com.sj14apps', 'sj-dialog', project.version.toString())
+    if (!isJitPack) {
+        signAllPublications()
+    }
+
+    coordinates(group.toString(), 'sj-dialog', project.version.toString()
+    )
 
     pom {
         name = 'SJ Dialog'
