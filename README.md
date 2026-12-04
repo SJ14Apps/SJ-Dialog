@@ -18,7 +18,7 @@ dependencies {
 	implementation 'com.sj14apps:sj-dialog:1.7.0.1'
 }
 ```
-### JitPack (This method is deprecated and it will not work in the future versions)
+### JitPack
 #### Step 1. Add the JitPack repository 
 Add it in your root build.gradle at the end of repositories:
 ```gradle
