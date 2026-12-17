@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Theme.SJDialog" parent="Theme.Material3.DayNight">
+    <style name="Theme.SJDialog" parent="Theme.Material3Expressive.DayNight">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -28,7 +28,7 @@
         <item name="colorSurfaceInverse">@color/md_theme_inverseSurface</item>
         <item name="colorPrimaryInverse">@color/md_theme_primaryInverse</item>
 
-        <item name="materialButtonStyle">@style/SJDialog.ButtonStyle</item>
+        <item name="materialButtonStyle">@style/SJDialog.ButtonStyle.Expressive</item>
     </style>
 
     <style name="Theme.SJDialog.NoInsets" parent="Theme.SJDialog">

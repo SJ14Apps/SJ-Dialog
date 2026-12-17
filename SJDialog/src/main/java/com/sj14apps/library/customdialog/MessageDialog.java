@@ -178,6 +178,13 @@ public class MessageDialog extends SJDialog{
         return this;
     }
 
+    /**{@inheritDoc}*/
+    @Override
+    public MessageDialog setExpressiveButtons(boolean expressive) {
+        super.setExpressiveButtons(expressive);
+        return this;
+    }
+
     /**
      * Set a button text.
      * @param text button text
