@@ -3,9 +3,11 @@ package com.sj14apps.library.customdialog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
+import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -154,6 +156,135 @@ public abstract class SJDialog {
     protected boolean onlyOneButton = false;
     protected boolean twoButtons = false;
     private boolean leftBtnOnClick = false;
+    private boolean isBlurBehind = false;
+
+    protected Context getAttributeContext(int attrResId) {
+        TypedValue outValue = new TypedValue();
+        if (dialog.getContext().getTheme().resolveAttribute(attrResId, outValue, true)) {
+            return dialog.getContext();
+        }
+        if (context != null && context.getTheme().resolveAttribute(attrResId, outValue, true)) {
+            return context;
+        }
+        return dialog.getContext();
+    }
+
+    private void loadDefaultAttributes() {
+        Context attrContext = getAttributeContext(R.attr.sjDialogStyle);
+        TypedArray a = attrContext.obtainStyledAttributes(
+                null,
+                R.styleable.SJDialog,
+                R.attr.sjDialogStyle,
+                R.style.Style_SJDialog
+        );
+
+        try {
+            applyDialogAttributes(a);
+        } finally {
+            a.recycle();
+        }
+    }
+
+    protected void applyDialogAttributes(TypedArray a) {
+        if (a.hasValue(R.styleable.SJDialog_sjDialogMaxWidth)) {
+            int maxWidthPx = a.getDimensionPixelSize(R.styleable.SJDialog_sjDialogMaxWidth, 0);
+            float density = dialog.getContext().getResources().getDisplayMetrics().density;
+            maxDialogWidth = Math.round(maxWidthPx / density);
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogSwipeToDismiss)) {
+            isSwipeToDismiss = a.getBoolean(
+                    R.styleable.SJDialog_sjDialogSwipeToDismiss,
+                    isSwipeToDismiss
+            );
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogApplyInsets)
+                && !a.getBoolean(R.styleable.SJDialog_sjDialogApplyInsets, setInsets)) {
+            applyInsets(false);
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogBlurBehind)) {
+            isBlurBehind = a.getBoolean(
+                    R.styleable.SJDialog_sjDialogBlurBehind,
+                    false
+            );
+        }
+        dialog.getWindow().getAttributes().gravity = Gravity.BOTTOM;
+        if (a.hasValue(R.styleable.SJDialog_sjDialogAnimations)
+                || dialog.getWindow().getAttributes().windowAnimations == 0) {
+            dialog.getWindow().getAttributes().windowAnimations = a.getResourceId(
+                    R.styleable.SJDialog_sjDialogAnimations,
+                    R.style.SJDialogAnimation
+            );
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogTitleAlignment))
+            setTitleAlignment(a.getInt(R.styleable.SJDialog_sjDialogTitleAlignment,TEXT_ALIGNMENT_CENTER));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogMessageAlignment))
+            setMessageAlignment(a.getInt(R.styleable.SJDialog_sjDialogMessageAlignment,TEXT_ALIGNMENT_LEFT));
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogBackground))
+            setDialogBackgroundResource(a.getResourceId(R.styleable.SJDialog_sjDialogBackground, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogBackgroundColor))
+            setDialogBackgroundColor(a.getColor(R.styleable.SJDialog_sjDialogBackgroundColor, 0));
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogTextColor))
+            setTextColor(a.getColor(R.styleable.SJDialog_sjDialogTextColor, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogTitleTextColor))
+            setTitleTextColor(a.getColor(R.styleable.SJDialog_sjDialogTitleTextColor, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogMessageTextColor))
+            setMessageTextColor(a.getColor(R.styleable.SJDialog_sjDialogMessageTextColor, 0));
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogButtonsBackground)) {
+            int bgRes = a.getResourceId(R.styleable.SJDialog_sjDialogButtonsBackground, 0);
+            setLeftButtonBackgroundResource(bgRes);
+            if (!onlyOneButton && button2 != null) {
+                checkButtonResource(1);
+                button2.setBackgroundResource(bgRes);
+            }
+        }
+        if (a.hasValue(R.styleable.SJDialog_sjDialogLeftButtonBackground))
+            setLeftButtonBackgroundResource(a.getResourceId(R.styleable.SJDialog_sjDialogLeftButtonBackground, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogRightButtonBackground) && !onlyOneButton && button2 != null) {
+            checkButtonResource(1);
+            button2.setBackgroundResource(a.getResourceId(R.styleable.SJDialog_sjDialogRightButtonBackground, 0));
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogButtonsColor)) {
+            int btnColor = a.getColor(R.styleable.SJDialog_sjDialogButtonsColor, 0);
+            setLeftButtonColor(btnColor);
+            if (!onlyOneButton && button2 != null) {
+                checkButtonResource(1);
+                button2.getBackground().setTint(btnColor);
+            }
+        }
+        if (a.hasValue(R.styleable.SJDialog_sjDialogLeftButtonColor))
+            setLeftButtonColor(a.getColor(R.styleable.SJDialog_sjDialogLeftButtonColor, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogRightButtonColor) && !onlyOneButton && button2 != null) {
+            checkButtonResource(1);
+            button2.getBackground().setTint(a.getColor(R.styleable.SJDialog_sjDialogRightButtonColor, 0));
+        }
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogButtonsTextColor)) {
+            int btnTextColor = a.getColor(R.styleable.SJDialog_sjDialogButtonsTextColor, 0);
+            setLeftButtonTextColor(btnTextColor);
+            if (!onlyOneButton && button2 != null)
+                button2.setTextColor(btnTextColor);
+        }
+        if (a.hasValue(R.styleable.SJDialog_sjDialogLeftButtonTextColor))
+            setLeftButtonTextColor(a.getColor(R.styleable.SJDialog_sjDialogLeftButtonTextColor, 0));
+        if (a.hasValue(R.styleable.SJDialog_sjDialogRightButtonTextColor) && !onlyOneButton && button2 != null)
+            button2.setTextColor(a.getColor(R.styleable.SJDialog_sjDialogRightButtonTextColor, 0));
+
+        if (a.hasValue(R.styleable.SJDialog_sjDialogBlurBehind)) {
+            isBlurBehind = a.getBoolean(
+                    R.styleable.SJDialog_sjDialogBlurBehind,
+                    false
+            );
+            blurBehind(isBlurBehind);
+        }
+    }
 
     protected SJDialog Builder(Context context, @LayoutRes int layoutResID) {
         Builder(context, layoutResID, defaultTheme, false);
@@ -172,10 +303,9 @@ public abstract class SJDialog {
                 new ComponentDialog(new ContextThemeWrapper(context, context.getTheme())) :
                 new ComponentDialog(new ContextThemeWrapper(context, theme));
         setContentView(layoutResID);
-        setDialogSize();
-        dialog.getWindow().getAttributes().gravity = Gravity.BOTTOM;
         dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         dialog.getWindow().getAttributes().windowAnimations = R.style.SJDialogAnimation;
+
         background = dialog.findViewById(R.id.dialogBackground);
         setButtons();
         if (theme != defaultTheme || useAppTheme) {
@@ -183,6 +313,10 @@ public abstract class SJDialog {
             newTheme = !useAppTheme ? theme : -1;
             regenerateButtons();
         }
+        loadDefaultAttributes();
+        setDialogSize();
+
+
 
         dialog.getOnBackPressedDispatcher().addCallback(dialog, new OnBackPressedCallback(true) {
             @Override
@@ -194,25 +328,9 @@ public abstract class SJDialog {
             public void handleOnBackStarted(@NonNull BackEventCompat backEvent) {
                 super.handleOnBackStarted(backEvent);
                 if (background == null) return;
-                switch (dialog.getWindow().getAttributes().gravity){
-                    case Gravity.START:
-                    case Gravity.LEFT:
-                        background.setPivotX(0);
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    case Gravity.END:
-                    case Gravity.RIGHT:
-                        background.setPivotX(background.getWidth());
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    case Gravity.TOP:
-                        background.setPivotX(0);
-                        background.setPivotY(background.getHeight() / 2f);
-                        break;
-                    default:
-                        background.setPivotX(background.getWidth() / 2f);
-                        background.setPivotY(background.getHeight());
-                }
+
+                background.setPivotX(background.getWidth() / 2f);
+                background.setPivotY(background.getHeight());
             }
 
             @Override
@@ -220,7 +338,6 @@ public abstract class SJDialog {
                 if (background == null) return;
                 float progress = backEvent.getProgress();
                 float scale = 1f - (0.1f * progress);
-
 
                 background.setScaleX(scale);
                 background.setScaleY(scale);
