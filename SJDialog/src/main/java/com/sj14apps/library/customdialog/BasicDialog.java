@@ -210,6 +210,13 @@ public class BasicDialog extends SJDialog{
         return this;
     }
 
+    /**{@inheritDoc}*/
+    @Override
+    public BasicDialog setExpressiveButtons(boolean expressive) {
+        super.setExpressiveButtons(expressive);
+        return this;
+    }
+
     /**{@inheritDoc}
      * @since 1.5*/
     @Override

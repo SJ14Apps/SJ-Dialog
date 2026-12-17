@@ -35,6 +35,7 @@
         <attr name="sjDialogButtonsTextColor" format="color"/>
         <attr name="sjDialogLeftButtonTextColor" format="color"/>
         <attr name="sjDialogRightButtonTextColor" format="color"/>
+        <attr name="sjDialogExpressiveButtons" format="boolean"/>
     </declare-styleable>
 
     <declare-styleable name="SJDialog.ListDialog">

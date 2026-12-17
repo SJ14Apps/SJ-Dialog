@@ -133,6 +133,13 @@ public class CustomViewDialog extends SJDialog{
         return this;
     }
 
+    /**{@inheritDoc}*/
+    @Override
+    public CustomViewDialog setExpressiveButtons(boolean expressive) {
+        super.setExpressiveButtons(expressive);
+        return this;
+    }
+
     /**{@inheritDoc}
      * @since 1.5*/
     @Override

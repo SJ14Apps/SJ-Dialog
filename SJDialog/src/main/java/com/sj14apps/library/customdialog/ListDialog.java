@@ -275,6 +275,13 @@ public class ListDialog extends SJDialog {
         }
     }
 
+    /**{@inheritDoc}*/
+    @Override
+    public ListDialog setExpressiveButtons(boolean expressive) {
+        super.setExpressiveButtons(expressive);
+        return this;
+    }
+
     /**{@inheritDoc}
      * @since 1.5*/
     @Override

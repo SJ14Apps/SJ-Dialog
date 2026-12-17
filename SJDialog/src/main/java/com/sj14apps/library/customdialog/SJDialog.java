@@ -3,6 +3,7 @@ package com.sj14apps.library.customdialog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -12,6 +13,7 @@ import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 
 import android.view.WindowManager;
 import android.widget.Button;
@@ -29,10 +31,13 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringDef;
 import androidx.annotation.StyleRes;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonGroup;
 import com.sj14apps.library.R;
 
 import java.lang.annotation.Retention;
@@ -63,8 +68,9 @@ public abstract class SJDialog {
      * */
     public static final int TEXT_ALIGNMENT_CENTER = 2;
 
-    private @LayoutRes int Btn1Resource = R.layout.button_template;
-    private @LayoutRes int Btn2Resource = R.layout.button_template;
+    private @LayoutRes int Btn1Resource = R.layout.button_template_expressive;
+    private @LayoutRes int Btn2Resource = R.layout.button_template_expressive;
+    private boolean isExpressiveButtons = true;
 
     @ColorInt int defaultOldThemeTextColor;
     @ColorInt int defaultOldColorWhite = 0xFFE5E5E5;
@@ -236,6 +242,13 @@ public abstract class SJDialog {
         if (a.hasValue(R.styleable.SJDialog_sjDialogMessageTextColor))
             setMessageTextColor(a.getColor(R.styleable.SJDialog_sjDialogMessageTextColor, 0));
 
+        if (a.hasValue(R.styleable.SJDialog_sjDialogExpressiveButtons)) {
+            setExpressiveButtons(a.getBoolean(
+                    R.styleable.SJDialog_sjDialogExpressiveButtons,
+                    true
+            ));
+        }
+
         if (a.hasValue(R.styleable.SJDialog_sjDialogButtonsBackground)) {
             int bgRes = a.getResourceId(R.styleable.SJDialog_sjDialogButtonsBackground, 0);
             setLeftButtonBackgroundResource(bgRes);
@@ -256,14 +269,14 @@ public abstract class SJDialog {
             setLeftButtonColor(btnColor);
             if (!onlyOneButton && button2 != null) {
                 checkButtonResource(1);
-                button2.getBackground().setTint(btnColor);
+                applyButtonTint(button2, btnColor);
             }
         }
         if (a.hasValue(R.styleable.SJDialog_sjDialogLeftButtonColor))
             setLeftButtonColor(a.getColor(R.styleable.SJDialog_sjDialogLeftButtonColor, 0));
         if (a.hasValue(R.styleable.SJDialog_sjDialogRightButtonColor) && !onlyOneButton && button2 != null) {
             checkButtonResource(1);
-            button2.getBackground().setTint(a.getColor(R.styleable.SJDialog_sjDialogRightButtonColor, 0));
+            applyButtonTint(button2, a.getColor(R.styleable.SJDialog_sjDialogRightButtonColor, 0));
         }
 
         if (a.hasValue(R.styleable.SJDialog_sjDialogButtonsTextColor)) {
@@ -538,6 +551,72 @@ public abstract class SJDialog {
     }
 
     /**
+     * Enable or disable Material 3 Expressive buttons. Default is {@code true}.
+     *
+     * @param expressive {@code true} for Material 3 Expressive buttons, {@code false} for standard buttons
+     * @return current class
+     */
+    protected SJDialog setExpressiveButtons(boolean expressive) {
+        if (this.isExpressiveButtons == expressive) {
+            return this;
+        }
+        this.isExpressiveButtons = expressive;
+        @LayoutRes int targetRes = expressive
+                ? R.layout.button_template_expressive
+                : R.layout.button_template;
+        Btn1Resource = targetRes;
+        Btn2Resource = targetRes;
+        syncButtonsContainer(expressive);
+        regenerateButtons();
+        return this;
+    }
+
+    private void syncButtonsContainer(boolean expressive) {
+        if (onlyOneButton) {
+            return;
+        }
+        LinearLayout currentContainer = dialog.findViewById(setButtonsRootLayoutID());
+        if (currentContainer == null || !(currentContainer.getParent() instanceof ViewGroup)) {
+            return;
+        }
+        boolean isGroup = currentContainer instanceof MaterialButtonGroup;
+        if (expressive == isGroup) {
+            return;
+        }
+        ViewGroup parent = (ViewGroup) currentContainer.getParent();
+        int index = parent.indexOfChild(currentContainer);
+        int id = currentContainer.getId();
+        ViewGroup.LayoutParams lp = currentContainer.getLayoutParams();
+
+        LinearLayout replacement;
+        if (expressive) {
+            MaterialButtonGroup group = new MaterialButtonGroup(
+                    new ContextThemeWrapper(getButtonInflaterContext(), com.google.android.material.R.style.Widget_Material3Expressive_MaterialButtonGroup),
+                    null,
+                    com.google.android.material.R.attr.materialButtonGroupStyle
+            );
+            group.setSpacing(functions.dpToPixels(context, 10));
+            replacement = group;
+        } else {
+            replacement = new LinearLayout(getButtonInflaterContext());
+        }
+        replacement.setId(id);
+        replacement.setOrientation(LinearLayout.HORIZONTAL);
+        replacement.setLayoutParams(lp);
+
+        // Move existing buttons into the replacement container before regenerating them
+        while (currentContainer.getChildCount() > 0) {
+            View child = currentContainer.getChildAt(0);
+            currentContainer.removeViewAt(0);
+            if (!expressive || child instanceof MaterialButton) {
+                replacement.addView(child);
+            }
+        }
+        parent.removeViewAt(index);
+        parent.addView(replacement, index);
+    }
+
+    /**
      * Set background color for all buttons.
      *
      * @param color Color to use for tinting buttons
@@ -546,10 +625,10 @@ public abstract class SJDialog {
      */
     protected SJDialog setButtonsColor(@ColorInt int color) {
         checkButtonResource(0);
-        button1.getBackground().setTint(color);
+        applyButtonTint(button1, color);
         if (twoButtons) {
             checkButtonResource(1);
-            button2.getBackground().setTint(color);
+            applyButtonTint(button2, color);
         }
         return this;
     }
@@ -563,7 +642,7 @@ public abstract class SJDialog {
      */
     protected SJDialog setLeftButtonColor(@ColorInt int color) {
         checkButtonResource(0);
-        button1.getBackground().setTint(color);
+        applyButtonTint(button1, color);
         return this;
     }
 
@@ -579,7 +658,7 @@ public abstract class SJDialog {
             throw OneButtonException();
 
         checkButtonResource(1);
-        button2.getBackground().setTint(color);
+        applyButtonTint(button2, color);
         return this;
     }
 
@@ -598,48 +677,70 @@ public abstract class SJDialog {
     }
 
     protected SJDialog setLeftButtonColor(@ButtonColor String color) {
-        checkButtonResource(0);
-        switch (color) {
-            case RED_BUTTON:
-                setLeftButtonBackgroundResource(R.drawable.ripple_button_red);
-                setLeftButtonTextColor(Color.WHITE);
-                break;
-            case MATERIAL3_RED_BUTTON:
-                setLeftButtonBackgroundResource(R.drawable.ripple_button_material3_red);
-                setLeftButtonTextColor(context.getResources().getColor(R.color.md_theme_onError, context.getTheme()));
-                break;
-            case OLD_BUTTON_COLOR:
-                setLeftButtonBackgroundResource(R.drawable.ripple_button_old);
-                setLeftButtonTextColor(Color.WHITE);
-                break;
-            default:
-                throw new IllegalArgumentException(color + " is not a valid argument");
-        }
+        applyNamedButtonColor(button1, 0, color);
         return this;
     }
 
     protected SJDialog setRightButtonColor(@ButtonColor String color) {
         if (!twoButtons)
             throw OneButtonException();
-        checkButtonResource(1);
+        applyNamedButtonColor(button2, 1, color);
+        return this;
+    }
+
+    private void applyButtonTint(Button button, @ColorInt int color) {
+        if (isExpressiveButtons && button instanceof MaterialButton) {
+            button.setBackgroundTintList(ColorStateList.valueOf(color));
+        } else {
+            button.getBackground().setTint(color);
+        }
+    }
+
+    private void applyNamedButtonColor(Button button, int buttonIndex, @ButtonColor String color) {
+        checkButtonResource(buttonIndex);
+        boolean useMaterialTint = isExpressiveButtons && button instanceof MaterialButton;
         switch (color) {
             case RED_BUTTON:
-                setRightButtonBackgroundResource(R.drawable.ripple_button_red);
-                setRightButtonTextColor(Color.WHITE);
+                if (useMaterialTint) {
+                    applyButtonTint(button, ContextCompat.getColor(context, R.color.SJDialog_red));
+                } else {
+                    button.setBackgroundResource(R.drawable.ripple_button_red);
+                }
+                button.setTextColor(Color.WHITE);
                 break;
             case MATERIAL3_RED_BUTTON:
-                setRightButtonBackgroundResource(R.drawable.ripple_button_material3_red);
-                setRightButtonTextColor(context.getResources().getColor(R.color.md_theme_onError, context.getTheme()));
+                if (useMaterialTint) {
+                    applyButtonTint(button, resolveThemeColor(androidx.appcompat.R.attr.colorError, R.color.md_theme_error));
+                    button.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnError, R.color.md_theme_onError));
+                } else {
+                    button.setBackgroundResource(R.drawable.ripple_button_material3_red);
+                    button.setTextColor(context.getResources().getColor(R.color.md_theme_onError, context.getTheme()));
+                }
                 break;
             case OLD_BUTTON_COLOR:
-                setRightButtonBackgroundResource(R.drawable.ripple_button_old);
-                setRightButtonTextColor(Color.WHITE);
-
+                if (useMaterialTint) {
+                    applyButtonTint(button, ContextCompat.getColor(context, R.color.SJDialog_oldButton));
+                } else {
+                    button.setBackgroundResource(R.drawable.ripple_button_old);
+                }
+                button.setTextColor(Color.WHITE);
                 break;
             default:
                 throw new IllegalArgumentException(color + " is not a valid argument");
         }
-        return this;
+    }
+
+    @ColorInt
+    private int resolveThemeColor(int attrResId, int fallbackColorResId) {
+        TypedValue typedValue = new TypedValue();
+        Context themeContext = dialog != null ? dialog.getContext() : context;
+        if (themeContext != null && themeContext.getTheme().resolveAttribute(attrResId, typedValue, true)) {
+            if (typedValue.resourceId != 0) {
+                return ContextCompat.getColor(themeContext, typedValue.resourceId);
+            }
+            return typedValue.data;
+        }
+        return ContextCompat.getColor(context, fallbackColorResId);
     }
 
 
@@ -946,11 +1047,13 @@ public abstract class SJDialog {
         if (buttons == null)
             buttons = dialog.findViewById(setButtonsRootLayoutID());
 
+        int id = button1.getId();
         String txt = button1.getText().toString();
         buttons.removeView(button1);
         button1 = (Button) LayoutInflater
-                .from(newTheme != -1 ? new ContextThemeWrapper(context, newTheme) : context)
-                .inflate(Btn1Resource,buttons,false);
+                .from(getButtonInflaterContext())
+                .inflate(Btn1Resource, buttons, false);
+        button1.setId(id);
         button1.setText(txt);
         buttons.addView(button1, 0);
     }
@@ -960,18 +1063,27 @@ public abstract class SJDialog {
         if (buttons == null)
             buttons = dialog.findViewById(setButtonsRootLayoutID());
 
+        int id = button2.getId();
         int btn2Visibility = button2.getVisibility();
         String txt = button2.getText().toString();
         buttons.removeView(button2);
         button2 = (Button) LayoutInflater
-                .from(newTheme != -1 ? new ContextThemeWrapper(context, newTheme) : context)
-                .inflate(Btn2Resource,buttons,false);
+                .from(getButtonInflaterContext())
+                .inflate(Btn2Resource, buttons, false);
+        button2.setId(id);
         button2.setVisibility(btn2Visibility);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) button2.getLayoutParams();
-        params.setMarginStart(functions.dpToPixels(context,10));
+        params.setMarginStart(buttons instanceof MaterialButtonGroup ? 0 : functions.dpToPixels(context, 10));
         button2.setLayoutParams(params);
         button2.setText(txt);
         buttons.addView(button2, 1);
+    }
+
+    private Context getButtonInflaterContext() {
+        if (usesDefaultTheme) {
+            return dialog.getContext();
+        }
+        return newTheme != -1 ? new ContextThemeWrapper(context, newTheme) : context;
     }
 
     private void checkButtonResource(int i) {

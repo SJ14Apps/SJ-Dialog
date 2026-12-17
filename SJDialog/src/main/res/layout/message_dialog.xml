@@ -49,9 +49,9 @@
             android:orientation="horizontal">
 
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn"
-                style="@style/SJDialog.ButtonStyle"
+                style="@style/SJDialog.ButtonStyle.Expressive"
                 android:layout_width="wrap_content"
                 android:layout_height="45dp"
                 android:layout_weight="1"
