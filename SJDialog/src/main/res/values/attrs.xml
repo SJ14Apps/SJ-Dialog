@@ -15,7 +15,39 @@
         <attr name="sjDialogSwipeToDismiss" format="boolean"/>
         <attr name="sjDialogApplyInsets" format="boolean"/>
         <attr name="sjDialogBlurBehind" format="boolean"/>
+        <attr name="sjDialogAnimations" format="reference"/>
+
+        <attr name="sjDialogBackground" format="reference"/>
+        <attr name="sjDialogBackgroundColor" format="color"/>
+
+        <attr name="sjDialogTextColor" format="color"/>
+        <attr name="sjDialogTitleTextColor" format="color"/>
+        <attr name="sjDialogMessageTextColor" format="color"/>
+
+        <attr name="sjDialogButtonsBackground" format="reference"/>
+        <attr name="sjDialogLeftButtonBackground" format="reference"/>
+        <attr name="sjDialogRightButtonBackground" format="reference"/>
+
+        <attr name="sjDialogButtonsColor" format="color"/>
+        <attr name="sjDialogLeftButtonColor" format="color"/>
+        <attr name="sjDialogRightButtonColor" format="color"/>
+
+        <attr name="sjDialogButtonsTextColor" format="color"/>
+        <attr name="sjDialogLeftButtonTextColor" format="color"/>
+        <attr name="sjDialogRightButtonTextColor" format="color"/>
+    </declare-styleable>
+
+    <declare-styleable name="SJDialog.ListDialog">
+        <attr name="sjDialogListBackground" format="reference"/>
+        <attr name="sjDialogListItemBackground" format="reference"/>
+        <attr name="sjDialogListItemSelectedBackground" format="reference"/>
+        <attr name="sjDialogListItemBackgroundColor" format="color"/>
+        <attr name="sjDialogListItemSelectedBackgroundColor" format="color"/>
+        <attr name="sjDialogListItemTextColor" format="color"/>
+        <attr name="sjDialogListEmptyText" format="string"/>
+        <attr name="sjDialogListHideEmptyText" format="boolean"/>
     </declare-styleable>
 
     <attr name="sjDialogStyle" format="reference"/>
+    <attr name="sjDialogListStyle" format="reference"/>
 </resources>

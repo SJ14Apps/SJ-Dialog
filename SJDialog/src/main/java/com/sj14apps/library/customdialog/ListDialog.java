@@ -2,6 +2,8 @@ package com.sj14apps.library.customdialog;
 
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.TypedArray;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -204,9 +206,7 @@ public class ListDialog extends SJDialog {
      * */
     public ListDialog Builder(Context context, @StyleRes int theme) {
         super.Builder(context, R.layout.list_dialog, theme, false);
-        listRV = dialog.findViewById(R.id.list);
-        onLeftButtonClick(dialog::dismiss);
-        emptyListTxt = dialog.findViewById(R.id.emptyListTxt);
+        initListViews();
         return this;
     }
     /**
@@ -217,10 +217,62 @@ public class ListDialog extends SJDialog {
      * */
     public ListDialog Builder(Context context, boolean useAppTheme) {
         super.Builder(context, R.layout.list_dialog, useAppTheme);
+        initListViews();
+        return this;
+    }
+
+    private void initListViews() {
         listRV = dialog.findViewById(R.id.list);
         onLeftButtonClick(dialog::dismiss);
         emptyListTxt = dialog.findViewById(R.id.emptyListTxt);
-        return this;
+        loadListDefaultAttributes();
+    }
+
+    private void loadListDefaultAttributes() {
+        Context attrContext = getAttributeContext(R.attr.sjDialogListStyle);
+        TypedValue outValue = new TypedValue();
+        if (attrContext.getTheme().resolveAttribute(R.attr.sjDialogListStyle, outValue, true)) {
+            TypedArray baseAttrs = attrContext.obtainStyledAttributes(
+                    null,
+                    R.styleable.SJDialog,
+                    R.attr.sjDialogListStyle,
+                    0
+            );
+            try {
+                applyDialogAttributes(baseAttrs);
+                setDialogSize();
+            } finally {
+                baseAttrs.recycle();
+            }
+        }
+
+        TypedArray a = attrContext.obtainStyledAttributes(
+                null,
+                R.styleable.SJDialog_ListDialog,
+                R.attr.sjDialogListStyle,
+                R.style.Style_SJDialog_List
+        );
+
+        try {
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListBackground))
+                setListBackgroundResource(a.getResourceId(R.styleable.SJDialog_ListDialog_sjDialogListBackground, 0));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListItemBackground))
+                setListItemBackgroundResource(a.getResourceId(R.styleable.SJDialog_ListDialog_sjDialogListItemBackground, listItemBgRes));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListItemSelectedBackground))
+                setListItemSelectedBackgroundResource(a.getResourceId(R.styleable.SJDialog_ListDialog_sjDialogListItemSelectedBackground, listItemBgResSelected));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListItemBackgroundColor))
+                setListItemBackgroundColor(a.getColor(R.styleable.SJDialog_ListDialog_sjDialogListItemBackgroundColor, listItemBgColor));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListItemSelectedBackgroundColor))
+                setListItemSelectedBackgroundColor(a.getColor(R.styleable.SJDialog_ListDialog_sjDialogListItemSelectedBackgroundColor, listItemBgColorSelected));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListItemTextColor))
+                setListItemTextColor(a.getColor(R.styleable.SJDialog_ListDialog_sjDialogListItemTextColor, listItemTextColor));
+            if (a.hasValue(R.styleable.SJDialog_ListDialog_sjDialogListEmptyText))
+                setEmptyListText(a.getString(R.styleable.SJDialog_ListDialog_sjDialogListEmptyText));
+            if (a.getBoolean(R.styleable.SJDialog_ListDialog_sjDialogListHideEmptyText, false))
+                hideEmptyListText();
+        } finally {
+            a.recycle();
+        }
     }
 
     /**{@inheritDoc}
@@ -653,7 +705,9 @@ public class ListDialog extends SJDialog {
     }
 
     private void setEmptyListTxtColor(int color) {
-        emptyListTxt.setTextColor(color);
+        TextView tv = emptyListTxt != null ? emptyListTxt : dialog.findViewById(R.id.emptyListTxt);
+        if (tv != null)
+            tv.setTextColor(color);
     }
 
     /**
