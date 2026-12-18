@@ -3,10 +3,11 @@ plugins {
     id 'com.vanniktech.maven.publish' version '0.37.0'
 }
 
+
 def isJitPack = System.getenv("JITPACK") == "true"
 
 group = isJitPack ? 'com.github.sj14apps' : 'com.sj14apps'
-version = '1.7.0.2'
+version = '1.8'
 
 android {
     namespace 'com.sj14apps.library'
@@ -14,7 +15,7 @@ android {
 
     defaultConfig {
         minSdk 23
-        versionCode 28
+        versionCode 800
 
         buildConfigField 'int', 'VERSION_CODE', "${versionCode}"
         buildConfigField 'String', 'VERSION_NAME', "\"${version}\""

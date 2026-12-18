@@ -19,23 +19,21 @@
 
         <TextView
             android:id="@+id/titleText"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="20dp"
             android:layout_marginTop="20dp"
             android:textColor="?colorOnSecondaryContainer"
             android:text="Title"
-            android:textAlignment="center"
+            android:gravity="center"
             android:textSize="25dp" />
 
         <TextView
             android:id="@+id/messageTxt"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Message"
-            android:textAlignment="viewStart"
-            android:layout_gravity="center"
+            android:gravity="center"
             android:textSize="20dp"
             android:textColor="?colorOnSecondaryContainer"
             android:layout_marginHorizontal="20dp"
@@ -58,19 +56,21 @@
                 android:orientation="vertical"
                 />
         </ScrollView>
-        <LinearLayout
+        <com.google.android.material.button.MaterialButtonGroup
             android:id="@+id/buttons"
+            style="@style/Widget.Material3Expressive.MaterialButtonGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="20dp"
+            android:spacing="10dp"
             android:orientation="horizontal">
 
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn1"
-                style="@style/SJDialog.ButtonStyle"
+                style="@style/SJDialog.ButtonStyle.Expressive"
                 android:layout_width="wrap_content"
                 android:layout_height="45dp"
                 android:layout_weight="1"
@@ -81,12 +81,11 @@
                 android:maxLines="1"
                 android:text="Cancel" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn2"
-                style="@style/SJDialog.ButtonStyle"
+                style="@style/SJDialog.ButtonStyle.Expressive"
                 android:layout_width="wrap_content"
                 android:layout_height="45dp"
-                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:autoSizeMaxTextSize="14dp"
                 android:autoSizeMinTextSize="5dp"
@@ -96,7 +95,7 @@
                 android:visibility="gone"
                 android:text="Ok" />
 
-        </LinearLayout>
+        </com.google.android.material.button.MaterialButtonGroup>
 
     </LinearLayout>
 

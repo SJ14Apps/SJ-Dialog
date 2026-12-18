@@ -15,6 +15,19 @@
         <item name="android:gravity">center_vertical|center_horizontal</item>
     </style>
 
+    <style name="SJDialog.ButtonStyle.Expressive" parent="Widget.Material3Expressive.Button">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingStart">15dp</item>
+        <item name="android:paddingEnd">15dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">12dp</item>
+        <item name="android:gravity">center_vertical|center_horizontal</item>
+    </style>
+
     <style name="SJDialog.ButtonStyle.Red" parent="@style/SJDialog.ButtonStyle">
         <item name="backgroundTint">@color/md_theme_error</item>
         <item name="android:textColor">@color/md_theme_onError</item>
@@ -24,5 +37,21 @@
         <item name="android:windowEnterAnimation">@anim/slide_in</item>
         <item name="android:windowExitAnimation">@anim/slide_out</item>
     </style>
+
+
+
+
+    <style name="Style.SJDialog" parent="">
+        <item name="sjDialogMaxWidth">600dp</item>
+        <item name="sjDialogSwipeToDismiss">true</item>
+        <item name="sjDialogApplyInsets">true</item>
+        <item name="sjDialogBlurBehind">false</item>
+        <item name="sjDialogExpressiveButtons">true</item>
+    </style>
+
+    <style name="Style.SJDialog.List" parent="Style.SJDialog">
+        <item name="sjDialogListHideEmptyText">false</item>
+    </style>
+
 
 </resources>
